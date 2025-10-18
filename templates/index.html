@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF to Audiobook 🎧</title>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #6b73ff, #000dff);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      margin: 0;
+    }
+
+    .container {
+      background: #fff;
+      color: #333;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 90%;
+      max-width: 500px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .upload-area {
+      border: 2px dashed #007bff;
+      border-radius: 10px;
+      padding: 40px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .upload-area:hover {
+      background-color: #f0f8ff;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    button {
+      background: linear-gradient(135deg, #007bff, #00bfff);
+      color: #fff;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 20px;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #0056b3, #0088cc);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .loader {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #007bff;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+      display: none;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .success {
+      color: #28a745;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🎧 PDF to Audiobook</h1>
+    <p>Upload your PDF file and get your audiobook in seconds!</p>
+
+    <form id="uploadForm" enctype="multipart/form-data">
+      <div class="upload-area" id="uploadArea">
+        <p id="fileText">📄 Drag & Drop your PDF here<br>or click to choose</p>
+        <input type="file" name="pdf" id="pdfFile" accept=".pdf" required>
+      </div>
+
+      <div class="loader" id="loader"></div>
+      <button type="submit">🎤 Generate Audiobook</button>
+    </form>
+
+    <p class="success hidden" id="successMsg">✅ Conversion complete! Your file is ready:</p>
+    <a id="downloadLink" class="hidden" download="output.mp3">⬇️ Download MP3</a>
+  </div>
+
+  <script>
+    const uploadArea = document.getElementById('uploadArea');
+    const pdfInput = document.getElementById('pdfFile');
+    const fileText = document.getElementById('fileText');
+    const form = document.getElementById('uploadForm');
+    const loader = document.getElementById('loader');
+    const successMsg = document.getElementById('successMsg');
+    const downloadLink = document.getElementById('downloadLink');
+
+    uploadArea.addEventListener('click', () => pdfInput.click());
+
+    pdfInput.addEventListener('change', () => {
+      const file = pdfInput.files[0];
+      if (file) fileText.textContent = `✅ Selected: ${file.name}`;
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const file = pdfInput.files[0];
+      if (!file) return alert("Please select a PDF file first!");
+
+      loader.style.display = 'block';
+      successMsg.classList.add('hidden');
+      downloadLink.classList.add('hidden');
+
+      const formData = new FormData();
+      formData.append('pdf', file);
+
+      try {
+        const res = await fetch('/convert', { method: 'POST', body: formData });
+
+        if (!res.ok) throw new Error("Conversion failed");
+
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+
+        loader.style.display = 'none';
+        successMsg.classList.remove('hidden');
+        downloadLink.href = url;
+        downloadLink.classList.remove('hidden');
+        downloadLink.textContent = '⬇️ Download Audiobook';
+      } catch (err) {
+        loader.style.display = 'none';
+        alert("❌ Error converting file. Please try again.");
+      }
+    });
+  </script>
+</body>
+</html>
